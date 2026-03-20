@@ -1,0 +1,1556 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Terminale - Suites</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/pyodide/v0.24.1/full/pyodide.js"></script>
+    <style>
+        :root {
+            --bg-primary: #0d1117;
+            --bg-secondary: #161b22;
+            --bg-card: #1c2128;
+            --bg-elevated: #252c35;
+            --text-primary: #e6edf3;
+            --text-secondary: #8b949e;
+            --text-muted: #6e7681;
+            --accent-primary: #f97316;
+            --accent-secondary: #ea580c;
+            --accent-glow: rgba(249, 115, 22, 0.35);
+            --accent-alt: #22d3ee;
+            --border-color: #30363d;
+            --danger: #f85149;
+            --success: #3fb950;
+            --warning: #d29922;
+        }
+
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        body {
+            font-family: 'Source Serif 4', Georgia, serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.7;
+        }
+
+        h1, h2, h3, h4, h5, h6, .font-display {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        .bg-mesh {
+            background-image: 
+                radial-gradient(ellipse 70% 50% at 5% 0%, rgba(249, 115, 22, 0.1), transparent),
+                radial-gradient(ellipse 50% 40% at 95% 100%, rgba(34, 211, 238, 0.08), transparent),
+                linear-gradient(180deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 35px var(--accent-glow);
+        }
+
+        .nav-link {
+            position: relative;
+            color: var(--text-secondary);
+            transition: color 0.3s ease;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-alt));
+            transition: width 0.3s ease;
+        }
+
+        .nav-link:hover, .nav-link.active { color: var(--accent-primary); }
+        .nav-link:hover::after, .nav-link.active::after { width: 100%; }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-family: 'Space Grotesk', sans-serif;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px var(--accent-glow);
+        }
+
+        .btn-primary:active { transform: translateY(0); }
+
+        .btn-secondary {
+            background: transparent;
+            border: 2px solid var(--accent-primary);
+            color: var(--accent-primary);
+            padding: 10px 22px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-family: 'Space Grotesk', sans-serif;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .btn-secondary:hover {
+            background: var(--accent-primary);
+            color: var(--bg-primary);
+        }
+
+        .code-editor {
+            background: #0d1117;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-family: 'Fira Code', 'Consolas', monospace;
+            font-size: 14px;
+            line-height: 1.6;
+            color: #c9d1d9;
+            resize: vertical;
+            min-height: 150px;
+        }
+
+        .code-editor:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+
+        .output-area {
+            background: #0d1117;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-family: 'Fira Code', 'Consolas', monospace;
+            font-size: 14px;
+            color: #7ee787;
+            min-height: 100px;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .math-block {
+            background: var(--bg-elevated);
+            border-left: 4px solid var(--accent-primary);
+            padding: 20px 24px;
+            margin: 16px 0;
+            border-radius: 0 8px 8px 0;
+            overflow-x: auto;
+        }
+
+        .tab-btn {
+            padding: 12px 16px;
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 500;
+            color: var(--text-secondary);
+            border-bottom: 2px solid transparent;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            background: none;
+            border-top: none;
+            border-left: none;
+            border-right: none;
+        }
+
+        .tab-btn:hover { color: var(--text-primary); }
+
+        .tab-btn.active {
+            color: var(--accent-primary);
+            border-bottom-color: var(--accent-primary);
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .tab-content.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .qcm-option {
+            background: var(--bg-elevated);
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            padding: 16px 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .qcm-option:hover {
+            border-color: var(--accent-primary);
+            background: rgba(249, 115, 22, 0.1);
+        }
+
+        .qcm-option.selected {
+            border-color: var(--accent-primary);
+            background: rgba(249, 115, 22, 0.15);
+        }
+
+        .qcm-option.correct {
+            border-color: var(--success);
+            background: rgba(63, 185, 80, 0.2);
+        }
+
+        .qcm-option.incorrect {
+            border-color: var(--danger);
+            background: rgba(248, 81, 73, 0.2);
+        }
+
+        .progress-bar {
+            height: 6px;
+            background: var(--bg-elevated);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-alt));
+            transition: width 0.3s ease;
+        }
+
+        .timer-ring {
+            stroke: var(--accent-primary);
+            stroke-linecap: round;
+            transform: rotate(-90deg);
+            transform-origin: center;
+            transition: stroke-dashoffset 1s linear;
+        }
+
+        .timer-ring.warning { stroke: var(--warning); }
+        .timer-ring.danger { stroke: var(--danger); }
+
+        .theorem-box {
+            background: linear-gradient(135deg, rgba(249, 115, 22, 0.1), rgba(34, 211, 238, 0.06));
+            border: 1px solid var(--accent-primary);
+            border-radius: 12px;
+            padding: 24px;
+            margin: 20px 0;
+        }
+
+        .theorem-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 600;
+            color: var(--accent-primary);
+            margin-bottom: 12px;
+            font-size: 1.1rem;
+        }
+
+        .example-box {
+            background: var(--bg-elevated);
+            border-radius: 12px;
+            padding: 20px;
+            margin: 16px 0;
+            border: 1px solid var(--border-color);
+        }
+
+        .example-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 600;
+            color: var(--accent-alt);
+            margin-bottom: 10px;
+        }
+
+        .accordion-header {
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease;
+        }
+
+        .accordion-content.open { max-height: 3000px; }
+
+        .floating-particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0.3;
+            animation: floatUp 30s infinite;
+        }
+
+        @keyframes floatUp {
+            0%, 100% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.3; }
+            90% { opacity: 0.3; }
+            100% { transform: translateY(-100vh) rotate(720deg); opacity: 0; }
+        }
+
+        .section-divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--border-color), transparent);
+            margin: 60px 0;
+        }
+
+        .glow-text { text-shadow: 0 0 50px var(--accent-glow); }
+        .katex { font-size: 1.1em; }
+
+        .sequence-viz {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            overflow-x: auto;
+            padding: 16px 0;
+        }
+
+        .seq-term {
+            min-width: 60px;
+            padding: 8px 12px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            text-align: center;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 14px;
+        }
+
+        .seq-arrow {
+            color: var(--accent-primary);
+            font-size: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .code-editor { font-size: 12px; }
+            .math-block { padding: 12px 16px; font-size: 0.9em; }
+        }
+    </style>
+</head>
+<body class="bg-mesh min-h-screen">
+    <div class="floating-particles" id="particles" aria-hidden="true"></div>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 left-0 right-0 z-50 bg-opacity-90 backdrop-blur-lg border-b border-gray-800" style="background: rgba(13, 17, 23, 0.92);">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-orange-500 to-cyan-500 flex items-center justify-center">
+                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 20l4-16m2 16l4-16M6 9h14M4 15h14"/>
+                        </svg>
+                    </div>
+                    <span class="font-display font-bold text-xl">Terminale - Suites</span>
+                </div>
+                <div class="hidden md:flex items-center gap-8">
+                    <a href="#cours" class="nav-link">Cours</a>
+                    <a href="#demonstrations" class="nav-link">Demonstrations</a>
+                    <a href="#algorithmes" class="nav-link">Algorithmes</a>
+                    <a href="#qcm" class="nav-link">QCM</a>
+                    <a href="#contact" class="nav-link">Contact</a>
+                </div>
+                <button id="mobile-menu-btn" class="md:hidden p-2 rounded-lg hover:bg-gray-800" aria-label="Menu mobile">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <div id="mobile-menu" class="hidden md:hidden border-t border-gray-800">
+            <div class="px-4 py-4 space-y-3">
+                <a href="#cours" class="block nav-link py-2">Cours</a>
+                <a href="#demonstrations" class="block nav-link py-2">Demonstrations</a>
+                <a href="#algorithmes" class="block nav-link py-2">Algorithmes</a>
+                <a href="#qcm" class="block nav-link py-2">QCM</a>
+                <a href="#contact" class="block nav-link py-2">Contact</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="pt-32 pb-20 px-4 relative z-10">
+        <div class="max-w-5xl mx-auto text-center">
+            <div class="inline-block mb-6 px-4 py-2 rounded-full border border-orange-500/30 bg-orange-500/10">
+                <span class="font-display text-orange-400 text-sm font-medium">Niveau Terminale - Specialite Mathematiques</span>
+            </div>
+            <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl font-bold mb-6 leading-tight glow-text">
+                Suites numeriques
+            </h1>
+            <p class="text-lg sm:text-xl text-gray-400 mb-4 max-w-3xl mx-auto">
+                Recurrence, limites, convergence et comportement asymptotique des suites.
+            </p>
+            <a href="https://eduscol.education.gouv.fr/sites/default/files/document/spe246annexe1158907pdf-84159.pdf" 
+               target="_blank" 
+               rel="noopener noreferrer"
+               class="inline-flex items-center gap-2 text-orange-400 hover:text-orange-300 transition-colors font-display">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                </svg>
+                Programme officiel (page 11)
+            </a>
+        </div>
+    </header>
+
+    <main class="relative z-10">
+        <!-- Contenus et Capacites -->
+        <section id="cours" class="py-16 px-4">
+            <div class="max-w-6xl mx-auto">
+                <div class="reveal">
+                    <h2 class="font-display text-3xl sm:text-4xl font-bold mb-8 text-center">Contenus et Capacites attendues</h2>
+                    
+                    <div class="grid md:grid-cols-2 gap-6 mb-12">
+                        <div class="card p-6">
+                            <h3 class="font-display text-xl font-semibold mb-4 text-orange-400 flex items-center gap-2">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                                </svg>
+                                Contenus
+                            </h3>
+                            <ul class="space-y-3 text-gray-300">
+                                <li class="flex items-start gap-3"><span class="text-orange-500 mt-1">-></span><span>Raisonnement par recurrence</span></li>
+                                <li class="flex items-start gap-3"><span class="text-orange-500 mt-1">-></span><span>Suites geometriques : limites</span></li>
+                                <li class="flex items-start gap-3"><span class="text-orange-500 mt-1">-></span><span>Operations sur les limites</span></li>
+                                <li class="flex items-start gap-3"><span class="text-orange-500 mt-1">-></span><span>Theoremes de comparaison</span></li>
+                                <li class="flex items-start gap-3"><span class="text-orange-500 mt-1">-></span><span>Suite majoree, minoree, bornee</span></li>
+                                <li class="flex items-start gap-3"><span class="text-orange-500 mt-1">-></span><span>Theoreme de convergence monotone</span></li>
+                            </ul>
+                        </div>
+
+                        <div class="card p-6">
+                            <h3 class="font-display text-xl font-semibold mb-4 text-cyan-400 flex items-center gap-2">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/>
+                                </svg>
+                                Capacites attendues
+                            </h3>
+                            <ul class="space-y-3 text-gray-300">
+                                <li class="flex items-start gap-3"><span class="text-cyan-500 mt-1">-></span><span>Demontrer une propriete par recurrence</span></li>
+                                <li class="flex items-start gap-3"><span class="text-cyan-500 mt-1">-></span><span>Calculer la limite d'une suite geometrique</span></li>
+                                <li class="flex items-start gap-3"><span class="text-cyan-500 mt-1">-></span><span>Determiner la limite d'une suite</span></li>
+                                <li class="flex items-start gap-3"><span class="text-cyan-500 mt-1">-></span><span>Utiliser les theoremes de comparaison</span></li>
+                                <li class="flex items-start gap-3"><span class="text-cyan-500 mt-1">-></span><span>Majorer, minorer une suite</span></li>
+                                <li class="flex items-start gap-3"><span class="text-cyan-500 mt-1">-></span><span>Montrer la convergence d'une suite monotone</span></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Rappels de cours -->
+                <div class="reveal">
+                    <h2 class="font-display text-3xl font-bold mb-8 text-center">Rappels de cours</h2>
+                    
+                    <div class="flex flex-wrap justify-center gap-2 mb-8 border-b border-gray-700">
+                        <button class="tab-btn active" data-tab="recurrence">Recurrence</button>
+                        <button class="tab-btn" data-tab="geometrique">Suites geometriques</button>
+                        <button class="tab-btn" data-tab="operations">Operations sur les limites</button>
+                        <button class="tab-btn" data-tab="comparaison">Theoremes de comparaison</button>
+                        <button class="tab-btn" data-tab="convergence">Convergence monotone</button>
+                    </div>
+
+                    <!-- Tab: Recurrence -->
+                    <div id="tab-recurrence" class="tab-content active">
+                        <div class="card p-6 sm:p-8">
+                            <h3 class="font-display text-2xl font-semibold mb-6 text-orange-400">Raisonnement par recurrence</h3>
+                            
+                            <div class="theorem-box">
+                                <div class="theorem-title">Principe de recurrence</div>
+                                <p>Soit $P_n$ une propriete dependant d'un entier naturel $n$. Si :</p>
+                                <ul class="mt-3 space-y-2">
+                                    <li><strong>Initialisation :</strong> $P_0$ (ou $P_{n_0}$) est vraie</li>
+                                    <li><strong>Herredite :</strong> Pour tout $n \geq n_0$, si $P_n$ est vraie alors $P_{n+1}$ est vraie</li>
+                                </ul>
+                                <p class="mt-3">Alors $P_n$ est vraie pour tout $n \geq n_0$.</p>
+                            </div>
+
+                            <div class="theorem-box">
+                                <div class="theorem-title">Structure d'une demonstration</div>
+                                <ol class="list-decimal list-inside space-y-2 mt-3">
+                                    <li><strong>Enoncer</strong> la propriete $P_n$ a demontrer</li>
+                                    <li><strong>Initialisation :</strong> Verifier que $P_{n_0}$ est vraie</li>
+                                    <li><strong>Herredite :</strong> Supposer $P_n$ vraie et montrer $P_{n+1}$</li>
+                                    <li><strong>Conclusion :</strong> "Par recurrence, $P_n$ est vraie pour tout $n \geq n_0$"</li>
+                                </ol>
+                            </div>
+
+                            <div class="example-box">
+                                <div class="example-title">Exemple</div>
+                                <p>Montrer que pour tout $n \in \mathbb{N}$, $\sum_{k=0}^{n} k = \frac{n(n+1)}{2}$.</p>
+                                <p class="mt-2"><strong>Initialisation ($n=0$) :</strong> $0 = \frac{0 \times 1}{2} = 0$ ✓</p>
+                                <p class="mt-2"><strong>Herredite :</strong> Supposons $\sum_{k=0}^{n} k = \frac{n(n+1)}{2}$.</p>
+                                <p class="mt-2">Alors $\sum_{k=0}^{n+1} k = \frac{n(n+1)}{2} + (n+1) = \frac{n(n+1)+2(n+1)}{2} = \frac{(n+1)(n+2)}{2}$ ✓</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab: Suites géométriques -->
+                    <div id="tab-geometrique" class="tab-content">
+                        <div class="card p-6 sm:p-8">
+                            <h3 class="font-display text-2xl font-semibold mb-6 text-orange-400">Suites geometriques</h3>
+                            
+                            <div class="theorem-box">
+                                <div class="theorem-title">Definition</div>
+                                <p>Une suite $(u_n)$ est <strong>geometrique</strong> de raison $q$ s'il existe un reel $q$ tel que pour tout $n$ :</p>
+                                <div class="math-block">
+                                    $$u_{n+1} = q \times u_n \quad \text{et} \quad u_n = u_0 \times q^n$$                                 </div>
+                            </div>
+
+                            <div class="theorem-box">
+                                <div class="theorem-title">Limites des suites geometriques</div>
+                                <p>Soit $(q^n)$ une suite geometrique :</p>
+                                <ul class="mt-3 space-y-2">
+                                    <li>Si $q > 1$ : $\lim_{n \to +\infty} q^n = +\infty$</li>
+                                    <li>Si $q = 1$ : $\lim_{n \to +\infty} q^n = 1$</li>
+                                    <li>Si $-1 < q < 1$ : $\lim_{n \to +\infty} q^n = 0$</li>
+                                    <li>Si $q \leq -1$ : $(q^n)$ n'a pas de limite</li>
+                                </ul>
+                            </div>
+
+                            <div class="theorem-box">
+                                <div class="theorem-title">Somme des termes d'une suite geometrique</div>
+                                <div class="math-block">
+                                    $$\sum_{k=0}^{n} q^k = \frac{1-q^{n+1}}{1-q} \quad \text{(si } q \neq 1\text{)}$$                                 </div>
+                            </div>
+
+                            <div class="example-box">
+                                <div class="example-title">Exemple</div>
+                                <p>Soit $(u_n)$ geometrique de premier terme $u_0 = 3$ et de raison $q = 0.5$.</p>
+                                <p class="mt-2">$u_n = 3 \times (0.5)^n$</p>
+                                <p class="mt-2">Comme $|q| < 1$, $\lim_{n \to +\infty} u_n = 0$.</p>
+                                <p class="mt-2">Somme : $S = \sum_{k=0}^{n} u_k = 3 \times \frac{1-(0.5)^{n+1}}{1-0.5} = 6(1-(0.5)^{n+1})$</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab: Opérations sur les limites -->
+                    <div id="tab-operes" class="tab-content">
+                        <div class="card p-6 sm:p-8">
+                            <h3 class="font-display text-2xl font-semibold mb-6 text-orange-400">Operations sur les limites</h3>
+                            
+                            <div class="theorem-box">
+                                <div class="theorem-title">Limite d'une somme</div>
+                                <div class="overflow-x-auto">
+                                    <table class="w-full text-center mt-3 text-sm">
+                                        <thead>
+                                            <tr class="border-b border-gray-600">
+                                                <th class="p-2">+ </th>
+                                                <th class="p-2">l</th>
+                                                <th class="p-2">l</th>
+                                                <th class="p-2">+$\infty$</th>
+                                                <th class="p-2">-$\infty$</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr><td class="p-2 font-semibold">l</td><td class="p-2">l+l</td><td class="p-2">l</td><td class="p-2">+$\infty$</td><td class="p-2">-$\infty$</td></tr>
+                                            <tr class="bg-gray-800/30"><td class="p-2 font-semibold">+$\infty$</td><td class="p-2">+$\infty$</td><td class="p-2">+$\infty$</td><td class="p-2">+$\infty$</td><td class="p-2 text-red-400">FI</td></tr>
+                                            <tr><td class="p-2 font-semibold">-$\infty$</td><td class="p-2">-$\infty$</td><td class="p-2">-$\infty$</td><td class="p-2 text-red-400">FI</td><td class="p-2">-$\infty$</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <div class="theorem-box">
+                                <div class="theorem-title">Limite d'un produit</div>
+                                <p class="mt-2">Si $\lim u_n = L$ et $\lim v_n = L'$, alors $\lim(u_n \times v_n) = L \times L'$.</p>
+                                <p class="mt-2"><strong>Cas particuliers :</strong></p>
+                                <ul class="mt-2 space-y-1">
+                                    <li>$L \neq 0$ et $L' = \pm\infty$ : limite = $\pm\infty$ (signe selon regle des signes)</li>
+                                    <li>$L = 0$ et $L' = \pm\infty$ : <span class="text-red-400">Forme indeterminee</span></li>
+                                </ul>
+                            </div>
+
+                            <div class="theorem-box">
+                                <div class="theorem-title">Limite d'un quotient</div>
+                                <p class="mt-2">Si $\lim u_n = L$ et $\lim v_n = L' \neq 0$, alors $\lim\frac{u_n}{v_n} = \frac{L}{L'}$.</p>
+                                <p class="mt-2"><strong>Formes indeterminees :</strong> $\frac{0}{0}$, $\frac{\infty}{\infty}$</p>
+                            </div>
+
+                            <div class="example-box">
+                                <div class="example-title">Exemple</div>
+                                <p>$\lim_{n \to +\infty} \frac{3n^2 + n - 1}{n^2 + 2n} = \lim_{n \to +\infty} \frac{3 + \frac{1}{n} - \frac{1}{n^2}}{1 + \frac{2}{n}} = \frac{3}{1} = 3$</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab: Théorèmes de comparaison -->
+                    <div id="tab-comparaison" class="tab-content">
+                        <div class="card p-6 sm:p-8">
+                            <h3 class="font-display text-2xl font-semibold mb-6 text-orange-400">Theoremes de comparaison</h3>
+                            
+                            <div class="theorem-box">
+                                <div class="theorem-title">Theoreme des gendarmes</div>
+                                <p>Si pour tout $n$ assez grand :</p>
+                                <div class="math-block">
+                                    $$v_n \leq u_n \leq w_n \quad \text{et} \quad \lim_{n \to +\infty} v_n = \lim_{n \to +\infty} w_n = L$$                                 </div>
+                                <p>Alors $\lim_{n \to +\infty} u_n = L$.</p>
+                            </div>
+
+                            <div class="theorem-box">
+                                <div class="theorem-title">Theoreme de comparaison</div>
+                                <ul class="space-y-2 mt-3">
+                                    <li>Si $u_n \leq v_n$ a partir d'un certain rang et $\lim u_n = +\infty$, alors $\lim v_n = +\infty$.</li>
+                                    <li>Si $u_n \geq v_n$ a partir d'un certain rang et $\lim v_n = -\infty$, alors $\lim u_n = -\infty$.</li>
+                                </ul>
+                            </div>
+
+                            <div class="theorem-box">
+                                <div class="theorem-title">Passage a la limite</div>
+                                <p>Si $u_n \leq v_n$ a partir d'un certain rang, et si $(u_n)$ et $(v_n)$ convergent, alors :</p>
+                                <div class="math-block">
+                                    $$\lim_{n \to +\infty} u_n \leq \lim_{n \to +\infty} v_n$$                                 </div>
+                            </div>
+
+                            <div class="example-box">
+                                <div class="example-title">Exemple : Theoreme des gendarmes</div>
+                                <p>Determiner $\lim_{n \to +\infty} \frac{\sin n}{n}$.</p>
+                                <p class="mt-2">Pour tout $n \geq 1$ : $-1 \leq \sin n \leq 1$, donc $-\frac{1}{n} \leq \frac{\sin n}{n} \leq \frac{1}{n}$.</p>
+                                <p class="mt-2">Or $\lim_{n \to +\infty} \frac{1}{n} = 0$, donc par le theoreme des gendarmes : $\lim_{n \to +\infty} \frac{\sin n}{n} = 0$.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab: Convergence monotone -->
+                    <div id="tab-convergence" class="tab-content">
+                        <div class="card p-6 sm:p-8">
+                            <h3 class="font-display text-2xl font-semibold mb-6 text-orange-400">Convergence monotone</h3>
+                            
+                            <div class="theorem-box">
+                                <div class="theorem-title">Suite majoree, minoree, bornee</div>
+                                <ul class="space-y-2 mt-3">
+                                    <li>$(u_n)$ est <strong>majoree</strong> s'il existe $M \in \mathbb{R}$ tel que $u_n \leq M$ pour tout $n$.</li>
+                                    <li>$(u_n)$ est <strong>minoree</strong> s'il existe $m \in \mathbb{R}$ tel que $u_n \geq m$ pour tout $n$.</li>
+                                    <li>$(u_n)$ est <strong>bornee</strong> si elle est majoree et minoree.</li>
+                                </ul>
+                            </div>
+
+                            <div class="theorem-box">
+                                <div class="theorem-title">Theoreme de convergence monotone</div>
+                                <ul class="space-y-2 mt-3">
+                                    <li>Toute suite croissante et majoree converge.</li>
+                                    <li>Toute suite decroissante et minoree converge.</li>
+                                </ul>
+                                <p class="mt-3 text-gray-400">La limite est alors la borne superieure (resp. inferieure) de l'ensemble des termes.</p>
+                            </div>
+
+                            <div class="theorem-box">
+                                <div class="theorem-title">Lien limite et monotonie</div>
+                                <ul class="space-y-2 mt-3">
+                                    <li>Si $(u_n)$ croissante converge vers $L$, alors $u_n \leq L$ pour tout $n$.</li>
+                                    <li>Si $(u_n)$ decroissante converge vers $L$, alors $u_n \geq L$ pour tout $n$.</li>
+                                </ul>
+                            </div>
+
+                            <div class="example-box">
+                                <div class="example-title">Exemple</div>
+                                <p>Soit $u_{n+1} = \sqrt{u_n}$ avec $u_0 = 2$.</p>
+                                <p class="mt-2">La suite est decroissante (car $u_n > 1$ entraine $\sqrt{u_n} < u_n$) et minoree par $1$.</p>
+                                <p class="mt-2">Elle converge donc vers $L$ verifiant $L = \sqrt{L}$, soit $L = 1$.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="section-divider"></div>
+
+        <!-- Demonstrations -->
+        <section id="demonstrations" class="py-16 px-4">
+            <div class="max-w-4xl mx-auto">
+                <div class="reveal">
+                    <h2 class="font-display text-3xl sm:text-4xl font-bold mb-8 text-center">Demonstrations</h2>
+
+                    <div class="card mb-6 overflow-hidden">
+                        <div class="accordion-header p-6 flex items-center justify-between bg-gradient-to-r from-orange-900/30 to-transparent" onclick="toggleAccordion(this)">
+                            <h3 class="font-display text-xl font-semibold">Limite de $q^n$ pour $|q| < 1$</h3>
+                            <svg class="w-6 h-6 transform transition-transform accordion-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                            </svg>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="p-6 border-t border-gray-700">
+                                <div class="theorem-box">
+                                    <div class="theorem-title">Demonstration</div>
+                                    <p>Soit $q \in ]-1, 1[$. Montrons que $\lim_{n \to +\infty} q^n = 0$.</p>
+                                    <p class="mt-3"><strong>Cas $0 < q < 1$ :</strong></p>
+                                    <p class="mt-2">Posons $q = \frac{1}{1+a}$ avec $a > 0$. Alors $q^n = \frac{1}{(1+a)^n}$.</p>
+                                    <p class="mt-2">D'apres l'inegalite de Bernoulli, $(1+a)^n \geq 1 + na \geq na$.</p>
+                                    <p class="mt-2">Donc $0 < q^n \leq \frac{1}{na}$, et par le theoreme des gendarmes, $\lim q^n = 0$.</p>
+                                    <p class="mt-3"><strong>Cas $-1 < q < 0$ :</strong></p>
+                                    <p class="mt-2">$|q^n| = |q|^n$ avec $0 < |q| < 1$, donc $|q^n| \to 0$, et $q^n \to 0$.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card mb-6 overflow-hidden">
+                        <div class="accordion-header p-6 flex items-center justify-between bg-gradient-to-r from-orange-900/30 to-transparent" onclick="toggleAccordion(this)">
+                            <h3 class="font-display text-xl font-semibold">Theoreme de convergence monotone</h3>
+                            <svg class="w-6 h-6 transform transition-transform accordion-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                            </svg>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="p-6 border-t border-gray-700">
+                                <div class="theorem-box">
+                                    <div class="theorem-title">Demonstration (admis en Terminale)</div>
+                                    <p>Soit $(u_n)$ une suite croissante et majoree par $M$.</p>
+                                    <p class="mt-3">L'ensemble $E = \{u_n, n \in \mathbb{N}\}$ est non vide et majore par $M$.</p>
+                                    <p class="mt-3">D'apres la propriete de la borne superieure (axiome de la borne superieure de $\mathbb{R}$), $E$ admet une borne superieure $L = \sup E$.</p>
+                                    <p class="mt-3">Montrons que $u_n \to L$ :</p>
+                                    <ul class="mt-2 space-y-1">
+                                        <li>Pour tout $\varepsilon > 0$, il existe $u_{n_0} \in E$ tel que $L - \varepsilon < u_{n_0} \leq L$.</li>
+                                        <li>Pour tout $n \geq n_0$, comme $(u_n)$ est croissante : $u_{n_0} \leq u_n \leq L$.</li>
+                                        <li>Donc $L - \varepsilon < u_n \leq L < L + \varepsilon$.</li>
+                                    </ul>
+                                    <p class="mt-3">Ceci prouve que $\lim u_n = L$.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card overflow-hidden">
+                        <div class="accordion-header p-6 flex items-center justify-between bg-gradient-to-r from-orange-900/30 to-transparent" onclick="toggleAccordion(this)">
+                            <h3 class="font-display text-xl font-semibold">Somme des $n$ premiers entiers par recurrence</h3>
+                            <svg class="w-6 h-6 transform transition-transform accordion-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                            </svg>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="p-6 border-t border-gray-700">
+                                <div class="theorem-box">
+                                    <div class="theorem-title">Demonstration</div>
+                                    <p><strong>Propriete $P_n$ :</strong> $\sum_{k=1}^{n} k = \frac{n(n+1)}{2}$</p>
+                                    <p class="mt-3"><strong>Initialisation ($n=1$) :</strong></p>
+                                    <p class="mt-2">$1 = \frac{1 \times 2}{2} = 1$ ✓</p>
+                                    <p class="mt-3"><strong>Herredite :</strong></p>
+                                    <p class="mt-2">Supposons $\sum_{k=1}^{n} k = \frac{n(n+1)}{2}$.</p>
+                                    <p class="mt-2">Alors : $\sum_{k=1}^{n+1} k = \frac{n(n+1)}{2} + (n+1)$</p>
+                                    <p class="mt-2">$= \frac{n(n+1) + 2(n+1)}{2} = \frac{(n+1)(n+2)}{2}$ ✓</p>
+                                    <p class="mt-3"><strong>Conclusion :</strong> Par recurrence, la formule est vraie pour tout $n \geq 1$.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="section-divider"></div>
+
+        <!-- Algorithmes -->
+        <section id="algorithmes" class="py-16 px-4">
+            <div class="max-w-5xl mx-auto">
+                <div class="reveal">
+                    <h2 class="font-display text-3xl sm:text-4xl font-bold mb-4 text-center">Algorithmes</h2>
+                    <p class="text-center text-gray-400 mb-8">Code Python executable, modifiable et telechargeable</p>
+
+                    <div class="mb-4 flex items-center gap-3">
+                        <span class="text-sm text-gray-400">Statut Python :</span>
+                        <span id="py-status" class="px-3 py-1 rounded-full text-sm bg-yellow-900/50 text-yellow-400">Chargement...</span>
+                    </div>
+
+                    <!-- Algorithme 1 -->
+                    <div class="card mb-8 p-6">
+                        <h3 class="font-display text-xl font-semibold mb-4 text-orange-400">1. Calcul des termes d'une suite</h3>
+                        <p class="text-gray-400 mb-4">Suites definies par recurrence ou forme explicite.</p>
+                        
+                        <div class="mb-4">
+                            <textarea id="code1" class="code-editor w-full p-4" rows="24">def suite_arithmetique(u0, r, n_max):
+    """Calcule les n_max premiers termes d'une suite arithmetique"""
+    u = u0
+    termes = [u]
+    for _ in range(n_max):
+        u = u + r  # Formule de recurrence
+        termes.append(u)
+    return termes
+
+def suite_geometrique(u0, q, n_max):
+    """Calcule les n_max premiers termes d'une suite geometrique"""
+    u = u0
+    termes = [u]
+    for _ in range(n_max):
+        u = u * q  # Formule de recurrence
+        termes.append(u)
+    return termes
+
+def suite_explicite(f, n_max):
+    """Calcule les termes d'une suite definie par u_n = f(n)"""
+    return [f(n) for n in range(n_max + 1)]
+
+# Exemples
+print("=" * 50)
+print("CALCUL DES TERMES D'UNE SUITE")
+print("=" * 50)
+
+# Suite arithmetique : u_n = 2 + 3n (u0=2, r=3)
+print("\nSuite arithmetique : u_0 = 2, r = 3")
+termes_a = suite_arithmetique(2, 3, 10)
+print(f"Premiers termes : {termes_a[:6]}...")
+print(f"u_10 = {termes_a[10]}")
+
+# Suite geometrique : u_n = 1 * 2^n (u0=1, q=2)
+print("\nSuite geometrique : u_0 = 1, q = 2")
+termes_g = suite_geometrique(1, 2, 10)
+print(f"Premiers termes : {termes_g[:6]}...")
+print(f"u_10 = {termes_g[10]}")
+
+# Suite definie explicitement
+print("\nSuite explicite : u_n = n^2 + 1")
+termes_e = suite_explicite(lambda n: n**2 + 1, 10)
+print(f"Premiers termes : {termes_e[:6]}...")
+print(f"u_10 = {termes_e[10]}")
+
+# Verification formule explicite vs recurrence
+print("\n--- Verification ---")
+print("Suite arithmetique : u_n = u_0 + n*r")
+for n in range(5):
+    u_rec = termes_a[n]
+    u_exp = 2 + n * 3
+    print(f"  n={n} : recurrence={u_rec}, explicite={u_exp}, ecart={abs(u_rec-u_exp)}")</textarea>
+                        </div>
+                        
+                        <div class="flex flex-wrap gap-3 mb-4">
+                            <button onclick="runCode('code1', 'output1')" class="btn-primary">Executer</button>
+                            <button onclick="downloadCode('code1', 'suite_termes.py')" class="btn-secondary">Telecharger</button>
+                            <button onclick="resetCode('code1')" class="btn-secondary">Reinitialiser</button>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm text-gray-400 mb-2">Sortie :</label>
+                            <div id="output1" class="output-area p-4">Cliquez sur "Executer" pour voir le resultat...</div>
+                        </div>
+                    </div>
+
+                    <!-- Algorithme 2 -->
+                    <div class="card mb-8 p-6">
+                        <h3 class="font-display text-xl font-semibold mb-4 text-orange-400">2. Limite d'une suite geometrique</h3>
+                        <p class="text-gray-400 mb-4">Etude du comportement de $q^n$ selon la valeur de $q$.</p>
+                        
+                        <div class="mb-4">
+                            <textarea id="code2" class="code-editor w-full p-4" rows="22">def limite_q_puissance_n(q, n_max=50, seuil=1e-10):
+    """
+    Simule la convergence de q^n
+    Retourne la limite detectee ou 'pas de limite'
+    """
+    termes = []
+    u = 1
+    for n in range(n_max + 1):
+        termes.append(u)
+        u *= q
+    
+    # Analyse
+    if abs(termes[-1]) > 1e100:
+        return "diverge vers +l'infini" if termes[-1] > 0 else "diverge vers -l'infini"
+    elif abs(termes[-1]) < seuil:
+        return "converge vers 0"
+    elif abs(termes[-1] - 1) < seuil:
+        return "converge vers 1"
+    else:
+        # Verifier si la suite "oscille"
+        if len(termes) > 10:
+            signes = [1 if t > 0 else -1 for t in termes[-10:]]
+            if signes.count(1) > 0 and signes.count(-1) > 0:
+                return "pas de limite (oscille)"
+        return f"etat stationnaire autour de {termes[-1]:.4f}"
+
+# Tests
+print("=" * 50)
+print("LIMITE DE q^n SELON q")
+print("=" * 50)
+
+valeurs_q = [2, 1.5, 1, 0.8, 0.5, 0, -0.5, -0.8, -1, -1.5]
+
+print("\n{:^10} | {:^30}".format("q", "Limite de q^n"))
+print("-" * 45)
+
+for q in valeurs_q:
+    resultat = limite_q_puissance_n(q, n_max=100)
+    print("{:^10} | {}".format(str(q), resultat))
+
+# Affichage detaille pour q = 0.5
+print("\n--- Detail pour q = 0.5 ---")
+q = 0.5
+u = 1
+for n in range(11):
+    print(f"n={n:2d} : q^n = {u:.10f}")
+    u *= q</textarea>
+                        </div>
+                        
+                        <div class="flex flex-wrap gap-3 mb-4">
+                            <button onclick="runCode('code2', 'output2')" class="btn-primary">Executer</button>
+                            <button onclick="downloadCode('code2', 'limite_qn.py')" class="btn-secondary">Telecharger</button>
+                            <button onclick="resetCode('code2')" class="btn-secondary">Reinitialiser</button>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm text-gray-400 mb-2">Sortie :</label>
+                            <div id="output2" class="output-area p-4">Cliquez sur "Executer" pour voir le resultat...</div>
+                        </div>
+                    </div>
+
+                    <!-- Algorithme 3 -->
+                    <div class="card mb-8 p-6">
+                        <h3 class="font-display text-xl font-semibold mb-4 text-orange-400">3. Recherche de seuil et conjecture de limite</h3>
+                        <p class="text-gray-400 mb-4">Trouver $N$ tel que $u_n \in ]L-\varepsilon, L+\varepsilon[$ pour tout $n \geq N$.</p>
+                        
+                        <div class="mb-4">
+                            <textarea id="code3" class="code-editor w-full p-4" rows="24">def recherche_seuil(f, limite, epsilon, n_max=100000):
+    """
+    Recherche le plus petit N tel que |f(n) - limite| < epsilon pour tout n >= N
+    f : fonction donnant u_n
+    """
+    N = None
+    for n in range(n_max):
+        if abs(f(n) - limite) < epsilon:
+            if N is None:
+                N = n
+        else:
+            N = None  # Reinitialiser si on sort de l'intervalle
+    
+    return N
+
+def conjecture_limite(f, n_max=1000):
+    """
+    Essaie de conjecturer la limite d'une suite
+    """
+    termes = [f(n) for n in range(n_max)]
+    
+    # Chercher si les termes se stabilisent
+    debut = termes[:100]
+    fin = termes[-100:]
+    
+    moy_debut = sum(debut) / len(debut)
+    moy_fin = sum(fin) / len(fin)
+    
+    ecart = abs(moy_fin - moy_debut)
+    
+    if ecart < 1e-6:
+        return f"Converge vers ~{moy_fin:.6f}"
+    else:
+        # Verifier si croissance ou decroissance
+        if termes[-1] > termes[-100]:
+            return f"Semble diverger vers +l'infini"
+        elif termes[-1] < termes[-100]:
+            return f"Semble diverger vers -l'infini"
+        else:
+            return "Comportement incertain"
+
+# Tests
+print("=" * 50)
+print("RECHERCHE DE SEUIL")
+print("=" * 50)
+
+# Exemple 1 : u_n = 1/n -> 0
+print("\nSuite u_n = 1/n (limite 0)")
+N = recherche_seuil(lambda n: 1/(n+1), 0, 0.01)
+print(f"Seuil pour epsilon=0.01 : N = {N}")
+print(f"Verification : u_{N} = {1/(N+1):.4f} < 0.01")
+
+N = recherche_seuil(lambda n: 1/(n+1), 0, 0.001)
+print(f"Seuil pour epsilon=0.001 : N = {N}")
+
+# Exemple 2 : u_n = (2n+1)/(n+1) -> 2
+print("\nSuite u_n = (2n+1)/(n+1) (limite 2)")
+f = lambda n: (2*n+1)/(n+1)
+for eps in [0.1, 0.01, 0.001]:
+    N = recherche_seuil(f, 2, eps)
+    print(f"epsilon={eps} : N = {N}, u_{N} = {f(N):.6f}")
+
+# Conjecture
+print("\n--- Conjecture de limite ---")
+print("u_n = n^2/(n^2+1) :", conjecture_limite(lambda n: n**2/(n**2+1)))
+print("u_n = (n+1)/n :", conjecture_limite(lambda n: (n+1)/n))
+print("u_n = (-1)^n/n :", conjecture_limite(lambda n: (-1)**n/(n+1)))</textarea>
+                        </div>
+                        
+                        <div class="flex flex-wrap gap-3 mb-4">
+                            <button onclick="runCode('code3', 'output3')" class="btn-primary">Executer</button>
+                            <button onclick="downloadCode('code3', 'seuil_limite.py')" class="btn-secondary">Telecharger</button>
+                            <button onclick="resetCode('code3')" class="btn-secondary">Reinitialiser</button>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm text-gray-400 mb-2">Sortie :</label>
+                            <div id="output3" class="output-area p-4">Cliquez sur "Executer" pour voir le resultat...</div>
+                        </div>
+                    </div>
+
+                    <!-- Algorithme 4 -->
+                    <div class="card p-6">
+                        <h3 class="font-display text-xl font-semibold mb-4 text-orange-400">4. Suite definie par recurrence $u_{n+1} = f(u_n)$</h3>
+                        <p class="text-gray-400 mb-4">Etude complete : calcul, monotonie, convergence.</p>
+                        
+                        <div class="mb-4">
+                            <textarea id="code4" class="code-editor w-full p-4" rows="28">def suite_recurrence(f, u0, n_max):
+    """Calcule les termes d'une suite definie par u_{n+1} = f(u_n)"""
+    termes = [u0]
+    u = u0
+    for _ in range(n_max):
+        u = f(u)
+        termes.append(u)
+    return termes
+
+def etudier_monotonie(termes):
+    """Determine si la suite semble croissante ou decroissante"""
+    croissances = 0
+    decroissances = 0
+    for i in range(1, len(termes)):
+        if termes[i] > termes[i-1]:
+            croissances += 1
+        elif termes[i] < termes[i-1]:
+            decroissances += 1
+    
+    if croissances > decroissances * 2:
+        return "croissante"
+    elif decroissances > croissances * 2:
+        return "decroissante"
+    else:
+        return "non monotone"
+
+def trouver_point_fixe(f, u0, max_iter=1000, precision=1e-10):
+    """Cherche un point fixe de f (solution de f(x) = x)"""
+    u = u0
+    for _ in range(max_iter):
+        suivant = f(u)
+        if abs(suivant - u) < precision:
+            return suivant
+        u = suivant
+    return None
+
+# Exemple : u_{n+1} = sqrt(u_n + 1)
+print("=" * 50)
+print("SUITE PAR RECURRENCE : u_{n+1} = sqrt(u_n + 1)")
+print("=" * 50)
+
+from math import sqrt
+
+f = lambda u: sqrt(u + 1)
+u0 = 0
+n_max = 20
+
+termes = suite_recurrence(f, u0, n_max)
+
+print(f"\nPremiers termes :")
+for i, u in enumerate(termes[:10]):
+    print(f"  u_{i} = {u:.10f}")
+
+print(f"\n...")
+print(f"u_{n_max} = {termes[-1]:.10f}")
+
+# Monotonie
+print(f"\nMonotonie : {etudier_monotonie(termes)}")
+
+# Point fixe
+print("\n--- Recherche du point fixe ---")
+print("On resout L = sqrt(L + 1)")
+print("L^2 = L + 1")
+print("L^2 - L - 1 = 0")
+print("L = (1 + sqrt(5))/2 (solution positive)")
+
+phi = (1 + sqrt(5)) / 2
+print(f"\nNombre d'or phi = {phi:.10f}")
+print(f"u_{n_max} = {termes[-1]:.10f}")
+print(f"Ecart = {abs(termes[-1] - phi):.2e}")
+
+# Verifier numeriquement
+pf = trouver_point_fixe(f, u0)
+print(f"\nPoint fixe numerique : {pf:.10f}")
+
+# Exemple 2 : suite convergente vers 2
+print("\n" + "=" * 50)
+print("SUITE : u_{n+1} = (u_n + 2/u_n)/2 (vers sqrt(2))")
+print("=" * 50)
+
+f2 = lambda u: (u + 2/u)/2 if u != 0 else 0
+termes2 = suite_recurrence(f2, 1, 10)
+
+print(f"\nPremiers termes :")
+for i, u in enumerate(termes2):
+    print(f"  u_{i} = {u:.10f}")
+
+print(f"\nsqrt(2) = {sqrt(2):.10f}")</textarea>
+                        </div>
+                        
+                        <div class="flex flex-wrap gap-3 mb-4">
+                            <button onclick="runCode('code4', 'output4')" class="btn-primary">Executer</button>
+                            <button onclick="downloadCode('code4', 'suite_recurrence.py')" class="btn-secondary">Telecharger</button>
+                            <button onclick="resetCode('code4')" class="btn-secondary">Reinitialiser</button>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm text-gray-400 mb-2">Sortie :</label>
+                            <div id="output4" class="output-area p-4">Cliquez sur "Executer" pour voir le resultat...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="section-divider"></div>
+
+        <!-- QCM -->
+        <section id="qcm" class="py-16 px-4">
+            <div class="max-w-4xl mx-auto">
+                <div class="reveal">
+                    <h2 class="font-display text-3xl sm:text-4xl font-bold mb-4 text-center">QCM avec chrono</h2>
+                    <p class="text-center text-gray-400 mb-8">Testez vos connaissances sur les suites</p>
+
+                    <div class="card p-6 sm:p-8">
+                        <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+                            <div class="flex items-center gap-4">
+                                <span class="text-gray-400">Question</span>
+                                <span id="qcm-progress" class="font-display text-2xl font-bold text-orange-400">1/10</span>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <svg class="w-12 h-12" viewBox="0 0 100 100">
+                                    <circle cx="50" cy="50" r="45" fill="none" stroke="#252c35" stroke-width="8"/>
+                                    <circle id="timer-circle" class="timer-ring" cx="50" cy="50" r="45" fill="none" stroke-width="8" 
+                                            stroke-dasharray="283" stroke-dashoffset="0"/>
+                                </svg>
+                                <span id="timer-text" class="font-display text-2xl font-bold">60</span>
+                            </div>
+                        </div>
+
+                        <div class="progress-bar mb-8">
+                            <div id="qcm-bar" class="progress-fill" style="width: 10%"></div>
+                        </div>
+
+                        <div id="qcm-question" class="mb-6">
+                            <p class="text-xl font-semibold mb-6">Chargement des questions...</p>
+                        </div>
+
+                        <div id="qcm-options" class="space-y-3 mb-6"></div>
+
+                        <div id="qcm-feedback" class="hidden mb-6 p-4 rounded-lg"></div>
+
+                        <div id="qcm-controls" class="flex flex-wrap gap-4">
+                            <button id="qcm-validate" onclick="validateAnswer()" class="btn-primary" disabled>Valider la reponse</button>
+                            <button id="qcm-next" onclick="nextQuestion()" class="btn-secondary hidden">Question suivante</button>
+                        </div>
+
+                        <div id="qcm-results" class="hidden text-center">
+                            <h3 class="font-display text-3xl font-bold mb-4">Resultats</h3>
+                            <p id="qcm-score" class="text-2xl mb-4"></p>
+                            <div id="qcm-details" class="text-left mb-6"></div>
+                            <button onclick="restartQCM()" class="btn-primary">Recommencer le QCM</button>
+                        </div>
+
+                        <div id="qcm-start" class="text-center">
+                            <p class="text-gray-400 mb-4">10 questions - 60 secondes par question</p>
+                            <button onclick="startQCM()" class="btn-primary">Commencer le QCM</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="section-divider"></div>
+
+        <!-- Contact -->
+        <section id="contact" class="py-16 px-4">
+            <div class="max-w-4xl mx-auto">
+                <div class="reveal">
+                    <h2 class="font-display text-3xl sm:text-4xl font-bold mb-8 text-center">Contact</h2>
+
+                    <div class="grid md:grid-cols-2 gap-8">
+                        <div class="card p-6 text-center">
+                            <h3 class="font-display text-xl font-semibold mb-4 text-cyan-400">📋 Formulaire de retour</h3>
+                            <div class="p-4 rounded-lg inline-block mb-4">
+                                <a class="contact-card" href="https://docs.google.com/forms/d/e/1FAIpQLSfiOvJG1wicFQY8EQufqy5YxGgTPSFPxdyb-OAtk95SUGxWFA/viewform" target="_blank" rel="noopener">
+                                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&color=1e5c3a&bgcolor=ffffff&data=https%3A%2F%2Fdocs.google.com%2Fforms%2Fd%2Fe%2F1FAIpQLSfiOvJG1wicFQY8EQufqy5YxGgTPSFPxdyb-OAtk95SUGxWFA%2Fviewform" alt="QR Formulaire">
+                                    <span class="contact-card-link">Google Forms ↗</span>
+                                </a>
+                            </div>
+                            <p class="text-gray-400">Avis, erreur signalée ou question</p>
+                        </div>
+
+                        <div class="card p-6 text-center">
+                            <h3 class="font-display text-xl font-semibold mb-4 text-cyan-400">👨‍👩‍👧 Parents — 15 min</h3>
+                            <div class="p-4 rounded-lg inline-block mb-4">
+                                <a class="contact-card" href="https://calendly.com/didaskalosmanthanon/point-parents-presentation-de-l-outil-15-min" target="_blank" rel="noopener">
+                                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&color=9e3019&bgcolor=ffffff&data=https%3A%2F%2Fcalendly.com%2Fdidaskalosmanthanon%2Fpoint-parents-presentation-de-l-outil-15-min" alt="QR Parents">
+                                    <span class="contact-card-link">Calendly ↗</span>
+                                </a>
+                            </div>
+                            <p class="text-gray-400">Présentation de l'outil & suivi</p>
+                        </div>
+                    </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="py-8 px-4 border-t border-gray-800">
+        <div class="max-w-6xl mx-auto text-center">
+            <p class="text-gray-500 text-sm">Application pedagogique - Niveau Terminale - Specialite Mathematiques</p>
+            <p class="text-gray-600 text-xs mt-2">Conforme au programme officiel 2024</p>
+        </div>
+    </footer>
+
+    <script>
+        // ===== INITIALIZATION =====
+        let pyodide = null;
+        let currentQuestion = 0;
+        let score = 0;
+        let timer = null;
+        let timeLeft = 60;
+        let selectedAnswer = null;
+        let answered = false;
+        const defaultCodes = {};
+
+        // QCM Questions
+        const qcmQuestions = [
+            {
+                question: "Si $\lim_{n \\to +\\infty} u_n = +\\infty$ et $\lim_{n \\to +\\infty} v_n = +\\infty$, alors $\lim_{n \\to +\\infty}(u_n - v_n) =$",
+                options: ["$+\\infty$", "$-\\infty$", "$0$", "Forme indeterminee"],
+                correct: 3,
+                explanation: "La difference de deux suites qui tendent vers $+\\infty$ est une forme indeterminee. Le resultat depend des suites."
+            },
+            {
+                question: "La limite de $q^n$ quand $n \\to +\\infty$ est 0 si :",
+                options: ["$q > 1$", "$q = 1$", "$|q| < 1$", "$q < 0$"],
+                correct: 2,
+                explanation: "Si $|q| < 1$ (c'est-a-dire $-1 < q < 1$), alors $q^n \\to 0$."
+            },
+            {
+                question: "Une suite croissante et majoree est :",
+                options: ["Divergente", "Convergente", "Toujours bornee par 0", "Toujours constante"],
+                correct: 1,
+                explanation: "D'apres le theoreme de convergence monotone, toute suite croissante et majoree converge."
+            },
+            {
+                question: "Soit $(u_n)$ definie par $u_{n+1} = 2u_n + 1$ avec $u_0 = 0$. Que vaut $u_1$ ?",
+                options: ["$0$", "$1$", "$2$", "$3$"],
+                correct: 1,
+                explanation: "$u_1 = 2u_0 + 1 = 2 \\times 0 + 1 = 1$."
+            },
+            {
+                question: "Si $-\\frac{1}{n} \\leq u_n \\leq \\frac{1}{n}$ pour tout $n$, alors $\\lim u_n =$",
+                options: ["$1$", "$-1$", "$0$", "N'existe pas"],
+                correct: 2,
+                explanation: "Par le theoreme des gendarmes, puisque $\\frac{1}{n} \\to 0$ et $-\\frac{1}{n} \\to 0$, on a $u_n \\to 0$."
+            },
+            {
+                question: "La somme $1 + q + q^2 + ... + q^n$ avec $q \\neq 1$ vaut :",
+                options: ["$\\frac{q^{n+1}-1}{q-1}$", "$\\frac{1-q^n}{1-q}$", "$\\frac{1-q^{n+1}}{1-q}$", "$nq$"],
+                correct: 2,
+                explanation: "La formule est $\\sum_{k=0}^{n} q^k = \\frac{1-q^{n+1}}{1-q}$."
+            },
+            {
+                question: "Une suite decroissante et minoree par $m$ converge vers une limite $L$ telle que :",
+                options: ["$L > m$", "$L < m$", "$L \\geq m$", "$L = m$"],
+                correct: 2,
+                explanation: "Une suite decroissante minoree par $m$ converge vers $L \\geq m$."
+            },
+            {
+                question: "Dans une demonstration par recurrence, l'heredite consiste a :",
+                options: ["Verifier $P_0$", "Supposer $P_n$ vraie et montrer $P_{n+1}$", "Calculer la limite", "Montrer que la suite est croissante"],
+                correct: 1,
+                explanation: "L'heredite consiste a supposer $P_n$ vraie pour un $n$ arbitraire et a demontrer que $P_{n+1}$ est alors vraie."
+            },
+            {
+                question: "Si $\\lim u_n = 3$ et $\\lim v_n = +\\infty$, alors $\\lim(u_n \\times v_n) =$",
+                options: ["$3$", "$+\\infty$", "$-\\infty$", "Forme indeterminee"],
+                correct: 1,
+                explanation: "Une limite finie non nulle (3) multipliee par $+\\infty$ donne $+\\infty$."
+            },
+            {
+                question: "La suite $u_n = (-1)^n$ a pour limite :",
+                options: ["$1$", "$-1$", "$0$", "N'a pas de limite"],
+                correct: 3,
+                explanation: "La suite alterne entre 1 et -1, elle n'a pas de limite (mais est bornee)."
+            }
+        ];
+
+        // ===== PYODIDE =====
+        async function initPyodide() {
+            const statusEl = document.getElementById('py-status');
+            try {
+                statusEl.textContent = 'Chargement...';
+                statusEl.className = 'px-3 py-1 rounded-full text-sm bg-yellow-900/50 text-yellow-400';
+                pyodide = await loadPyodide();
+                statusEl.textContent = 'Pret';
+                statusEl.className = 'px-3 py-1 rounded-full text-sm bg-orange-900/50 text-orange-400';
+            } catch (error) {
+                statusEl.textContent = 'Erreur';
+                statusEl.className = 'px-3 py-1 rounded-full text-sm bg-red-900/50 text-red-400';
+            }
+        }
+
+        async function runCode(inputId, outputId) {
+            if (!pyodide) {
+                document.getElementById(outputId).textContent = 'Python en cours de chargement...';
+                return;
+            }
+            const code = document.getElementById(inputId).value;
+            const outputEl = document.getElementById(outputId);
+            outputEl.textContent = 'Execution...';
+            try {
+                pyodide.runPython(`import sys; from io import StringIO; sys.stdout = StringIO()`);
+                await pyodide.runPythonAsync(code);
+                const stdout = pyodide.runPython('sys.stdout.getvalue()');
+                outputEl.textContent = stdout || 'Execution terminee.';
+            } catch (error) {
+                outputEl.textContent = 'Erreur:\n' + error.message;
+            }
+        }
+
+        function downloadCode(inputId, filename) {
+            const code = document.getElementById(inputId).value;
+            const blob = new Blob([code], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function resetCode(inputId) {
+            if (defaultCodes[inputId]) {
+                document.getElementById(inputId).value = defaultCodes[inputId];
+            }
+        }
+
+        // ===== TABS =====
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+                if (typeof renderMathInElement !== 'undefined') {
+                    renderMathInElement(document.getElementById('tab-' + btn.dataset.tab), {
+                        delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]
+                    });
+                }
+            });
+        });
+
+        // ===== ACCORDION =====
+        function toggleAccordion(header) {
+            const content = header.nextElementSibling;
+            const icon = header.querySelector('.accordion-icon');
+            content.classList.toggle('open');
+            icon.style.transform = content.classList.contains('open') ? 'rotate(180deg)' : '';
+            if (content.classList.contains('open') && typeof renderMathInElement !== 'undefined') {
+                renderMathInElement(content, {
+                    delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]
+                });
+            }
+        }
+
+        // ===== QCM =====
+        function startQCM() {
+            currentQuestion = 0;
+            score = 0;
+            selectedAnswer = null;
+            answered = false;
+            document.getElementById('qcm-start').classList.add('hidden');
+            document.getElementById('qcm-results').classList.add('hidden');
+            document.getElementById('qcm-controls').classList.remove('hidden');
+            showQuestion();
+        }
+
+        function showQuestion() {
+            if (currentQuestion >= qcmQuestions.length) { showResults(); return; }
+            const q = qcmQuestions[currentQuestion];
+            answered = false;
+            selectedAnswer = null;
+            document.getElementById('qcm-progress').textContent = `${currentQuestion + 1}/${qcmQuestions.length}`;
+            document.getElementById('qcm-bar').style.width = `${((currentQuestion + 1) / qcmQuestions.length) * 100}%`;
+            document.getElementById('qcm-question').innerHTML = `<p class="text-xl font-semibold mb-6">${q.question}</p>`;
+            document.getElementById('qcm-options').innerHTML = q.options.map((opt, idx) => `
+                <button class="qcm-option w-full text-left" onclick="selectAnswer(${idx})">
+                    <span class="font-semibold mr-3">${String.fromCharCode(65 + idx)}.</span> ${opt}
+                </button>
+            `).join('');
+            document.getElementById('qcm-validate').disabled = true;
+            document.getElementById('qcm-validate').classList.remove('hidden');
+            document.getElementById('qcm-next').classList.add('hidden');
+            document.getElementById('qcm-feedback').classList.add('hidden');
+            if (typeof renderMathInElement !== 'undefined') {
+                renderMathInElement(document.getElementById('qcm-question'), {
+                    delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]
+                });
+            }
+            startTimer();
+        }
+
+        function selectAnswer(idx) {
+            if (answered) return;
+            selectedAnswer = idx;
+            document.querySelectorAll('.qcm-option').forEach((opt, i) => opt.classList.toggle('selected', i === idx));
+            document.getElementById('qcm-validate').disabled = false;
+        }
+
+        function validateAnswer() {
+            if (answered || selectedAnswer === null) return;
+            answered = true;
+            clearInterval(timer);
+            const q = qcmQuestions[currentQuestion];
+            const isCorrect = selectedAnswer === q.correct;
+            if (isCorrect) score++;
+            document.querySelectorAll('.qcm-option').forEach((opt, i) => {
+                if (i === q.correct) opt.classList.add('correct');
+                else if (i === selectedAnswer && !isCorrect) opt.classList.add('incorrect');
+            });
+            const feedbackEl = document.getElementById('qcm-feedback');
+            feedbackEl.classList.remove('hidden');
+            feedbackEl.className = `mb-6 p-4 rounded-lg ${isCorrect ? 'bg-emerald-900/30 border border-emerald-500' : 'bg-red-900/30 border border-red-500'}`;
+            feedbackEl.innerHTML = `<p class="font-semibold ${isCorrect ? 'text-emerald-400' : 'text-red-400'}">${isCorrect ? 'Correct !' : 'Incorrect'}</p><p class="mt-2 text-gray-300">${q.explanation}</p>`;
+            if (typeof renderMathInElement !== 'undefined') {
+                renderMathInElement(feedbackEl, { delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}] });
+            }
+            document.getElementById('qcm-validate').classList.add('hidden');
+            document.getElementById('qcm-next').classList.remove('hidden');
+        }
+
+        function nextQuestion() { currentQuestion++; showQuestion(); }
+
+        function startTimer() {
+            timeLeft = 60;
+            updateTimerDisplay();
+            clearInterval(timer);
+            timer = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+                if (timeLeft <= 0) { clearInterval(timer); if (!answered) validateAnswer(); }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            document.getElementById('timer-text').textContent = timeLeft;
+            const circle = document.getElementById('timer-circle');
+            circle.style.strokeDashoffset = 283 * (1 - timeLeft / 60);
+            if (timeLeft <= 10) { circle.classList.add('danger'); circle.classList.remove('warning'); }
+            else if (timeLeft <= 20) { circle.classList.add('warning'); circle.classList.remove('danger'); }
+            else { circle.classList.remove('warning', 'danger'); }
+        }
+
+        function showResults() {
+            clearInterval(timer);
+            document.getElementById('qcm-controls').classList.add('hidden');
+            document.getElementById('qcm-question').innerHTML = '';
+            document.getElementById('qcm-options').innerHTML = '';
+            document.getElementById('qcm-feedback').classList.add('hidden');
+            document.getElementById('qcm-results').classList.remove('hidden');
+            const percentage = Math.round((score / qcmQuestions.length) * 100);
+            let comment = '', color = '';
+            if (percentage >= 80) { comment = 'Excellent ! Maitrise parfaite du theme.'; color = 'text-emerald-400'; }
+            else if (percentage >= 60) { comment = 'Bien ! Continuez a vous entrainer.'; color = 'text-yellow-400'; }
+            else { comment = 'A revoir. Consultez les rappels de cours.'; color = 'text-red-400'; }
+            document.getElementById('qcm-score').innerHTML = `<span class="${color}">${score}/${qcmQuestions.length}</span> <span class="text-gray-400">(${percentage}%)</span><br><span class="text-lg">${comment}</span>`;
+            document.getElementById('qcm-details').innerHTML = `<p class="text-gray-400 mt-4">Repartition :</p><ul class="mt-2 space-y-1"><li class="text-emerald-400">Reponses correctes : ${score}</li><li class="text-red-400">Reponses incorrectes : ${qcmQuestions.length - score}</li></ul>`;
+        }
+
+        function restartQCM() {
+            document.getElementById('qcm-results').classList.add('hidden');
+            document.getElementById('qcm-start').classList.remove('hidden');
+            document.getElementById('qcm-progress').textContent = '1/10';
+            document.getElementById('qcm-bar').style.width = '10%';
+            document.getElementById('timer-text').textContent = '60';
+            document.getElementById('timer-circle').style.strokeDashoffset = 0;
+            document.getElementById('timer-circle').classList.remove('warning', 'danger');
+        }
+
+        // ===== MOBILE MENU =====
+        document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        });
+        document.querySelectorAll('#mobile-menu a').forEach(link => {
+            link.addEventListener('click', () => document.getElementById('mobile-menu').classList.add('hidden'));
+        });
+
+        // ===== SCROLL REVEAL =====
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('visible'); });
+        }, { threshold: 0.1 });
+        document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+        // ===== PARTICLES =====
+        function createParticles() {
+            const container = document.getElementById('particles');
+            for (let i = 0; i < 25; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.width = (3 + Math.random() * 4) + 'px';
+                particle.style.height = particle.style.width;
+                particle.style.background = Math.random() > 0.5 ? 'var(--accent-primary)' : 'var(--accent-alt)';
+                particle.style.animationDelay = Math.random() * 30 + 's';
+                particle.style.animationDuration = (24 + Math.random() * 15) + 's';
+                container.appendChild(particle);
+            }
+        }
+
+        // ===== KATEX =====
+        function initKaTeX() {
+            if (typeof renderMathInElement !== 'undefined') {
+                renderMathInElement(document.body, { delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}] });
+            }
+        }
+
+        // ===== SAVE DEFAULT CODES =====
+        function saveDefaultCodes() {
+            ['code1', 'code2', 'code3', 'code4'].forEach(id => { defaultCodes[id] = document.getElementById(id).value; });
+        }
+
+        // ===== INIT =====
+        document.addEventListener('DOMContentLoaded', () => {
+            createParticles();
+            initPyodide();
+            saveDefaultCodes();
+            setTimeout(initKaTeX, 500);
+        });
+    </script>
+</body>
+</html>
